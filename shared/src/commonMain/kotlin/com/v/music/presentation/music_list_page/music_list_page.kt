@@ -125,7 +125,7 @@ fun MusicListScreenPreview() {
 
     val controller = remember {
         object : MusicListPageIntent {
-            private val cuurentMusic =  Music(
+            private val curentMusic =  Music(
                 id = 1001,
                 title = "Bohemian Rhapsody",
                 artist = "Queen",
@@ -137,92 +137,91 @@ fun MusicListScreenPreview() {
                 addDate = Clock.System.now().toEpochMilliseconds(),
             )
 
-            private val _state = MutableStateFlow(
-            MusicListState(
-                music = Resources.Success(listOf(
-                    Music(
-                        id = 1001,
-                        title = "Bohemian Rhapsody",
-                        artist = "Queen",
-                        album = "A Night at the Opera",
-                        albumId = 5001,
-                        duration = 354000,
-                        imagePath = null,
-                        uri = "content://sample/1",
-                        addDate = Clock.System.now().toEpochMilliseconds(),
-                        isFavorite = true
-                    ),
-                    Music(
-                        id = 1002,
-                        title = "Shape of You",
-                        artist = "Ed Sheeran",
-                        album = "÷ (Divide)",
-                        albumId = 5002,
-                        duration = 233000,
-                        imagePath = null,
-                        uri = "content://sample/2",
-                        addDate = Clock.System.now().toEpochMilliseconds(),
-                        isFavorite = false
-                    ),
-                    Music(
-                        id = 1003,
-                        title = "Blinding Lights",
-                        artist = "The Weeknd",
-                        album = "After Hours",
-                        albumId = 5003,
-                        duration = 200000,
-                        imagePath = null,
-                        uri = "content://sample/3",
-                        addDate = Clock.System.now().toEpochMilliseconds(),
-                        isFavorite = true
-                    ),
-                    Music(
-                        id = 1004,
-                        title = "Someone Like You",
-                        artist = "Adele",
-                        album = "21",
-                        albumId = 5004,
-                        duration = 285000,
-                        imagePath = null,
-                        uri = "content://sample/4",
-                        addDate = Clock.System.now().toEpochMilliseconds(),
-                        isFavorite = false
-                    ),
-                    Music(
-                        id = 1005,
-                        title = "Rolling in the Deep",
-                        artist = "Adele",
-                        album = "21",
-                        albumId = 5004,
-                        duration = 228000,
-                        imagePath = null,
-                        uri = "content://sample/5",
-                        addDate = Clock.System.now().toEpochMilliseconds(),
-                        isFavorite = false
-                    )
-                ))
-            ))
-
-            private val _playbackState = MutableStateFlow(
-                PlaybackStates(
-                        isPlaying = true,
-                isPaused = false,
-                isLoading = false,
-                currentPosition = 125000L, // 2:05
-                duration = 354000L, // 5:54
-                currentMusic = cuurentMusic,
-                currentIndex = 0,
-                playlist = emptyList(),
-                playingMode = PlayingMode.REPEAT_ALL,
-                playerState = PlayerState.READY,
-                error = null
-                ),
-            )
-
             override val state: StateFlow<MusicListState>
-                get() = _state
+                field = MutableStateFlow(
+                    MusicListState(
+                        music = Resources.Success(
+                            listOf(
+                                Music(
+                                    id = 1001,
+                                    title = "Bohemian Rhapsody",
+                                    artist = "Queen",
+                                    album = "A Night at the Opera",
+                                    albumId = 5001,
+                                    duration = 354000,
+                                    imagePath = null,
+                                    uri = "content://sample/1",
+                                    addDate = Clock.System.now().toEpochMilliseconds(),
+                                    isFavorite = true
+                                ),
+                                Music(
+                                    id = 1002,
+                                    title = "Shape of You",
+                                    artist = "Ed Sheeran",
+                                    album = "÷ (Divide)",
+                                    albumId = 5002,
+                                    duration = 233000,
+                                    imagePath = null,
+                                    uri = "content://sample/2",
+                                    addDate = Clock.System.now().toEpochMilliseconds(),
+                                    isFavorite = false
+                                ),
+                                Music(
+                                    id = 1003,
+                                    title = "Blinding Lights",
+                                    artist = "The Weeknd",
+                                    album = "After Hours",
+                                    albumId = 5003,
+                                    duration = 200000,
+                                    imagePath = null,
+                                    uri = "content://sample/3",
+                                    addDate = Clock.System.now().toEpochMilliseconds(),
+                                    isFavorite = true
+                                ),
+                                Music(
+                                    id = 1004,
+                                    title = "Someone Like You",
+                                    artist = "Adele",
+                                    album = "21",
+                                    albumId = 5004,
+                                    duration = 285000,
+                                    imagePath = null,
+                                    uri = "content://sample/4",
+                                    addDate = Clock.System.now().toEpochMilliseconds(),
+                                    isFavorite = false
+                                ),
+                                Music(
+                                    id = 1005,
+                                    title = "Rolling in the Deep",
+                                    artist = "Adele",
+                                    album = "21",
+                                    albumId = 5004,
+                                    duration = 228000,
+                                    imagePath = null,
+                                    uri = "content://sample/5",
+                                    addDate = Clock.System.now().toEpochMilliseconds(),
+                                    isFavorite = false
+                                )
+                            )
+                        )
+                    )
+                )
             override val playbackState: StateFlow<PlaybackStates>
-                get() = _playbackState
+                field = MutableStateFlow(
+                    PlaybackStates(
+                        isPlaying = true,
+                        isPaused = false,
+                        isLoading = false,
+                        currentPosition = 125000L,
+                        duration = 354000L,
+                        currentMusic = curentMusic,
+                        currentIndex = 0,
+                        playlist = emptyList(),
+                        playingMode = PlayingMode.REPEAT_ALL,
+                        playerState = PlayerState.READY,
+                        error = null
+                    ),
+                )
 
             override fun onHandleIntent(intent: MusicListPageIntent.Intent) {}
 
