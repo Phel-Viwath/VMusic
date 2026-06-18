@@ -18,6 +18,11 @@ dependencies {
 
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)
+
+
+    // koin
+    implementation(libs.koin.core)
+    implementation(libs.koin.compose)
 }
 
 android {

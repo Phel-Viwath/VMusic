@@ -1,6 +1,7 @@
 package com.v.music.presentation.music_list_page
 
 import androidx.lifecycle.viewModelScope
+import co.touchlab.kermit.Logger
 import com.v.music.domain.model.Music
 import com.v.music.domain.model.PlaybackStates
 import com.v.music.domain.model.SortOrder
@@ -63,8 +64,7 @@ class MusicViewModel(
     override fun onHandleIntent(intent: MusicListPageIntent.Intent) {
         when (intent) {
 
-            is MusicListPageIntent.Intent.OnLoadMusic ->
-                loadMusic()
+            is MusicListPageIntent.Intent.OnLoadMusic -> loadMusic()
 
             is MusicListPageIntent.Intent.GetOrder -> {
                 /* sortOrder lives in state; UI reads state.value.sortOrder */
@@ -75,11 +75,9 @@ class MusicViewModel(
                 loadMusic(order = intent.sortOrder)
             }
 
-            is MusicListPageIntent.Intent.SearchTextChange ->
-                setState { copy(searchText = intent.searchText) }
+            is MusicListPageIntent.Intent.SearchTextChange -> setState { copy(searchText = intent.searchText) }
 
-            is MusicListPageIntent.Intent.SearchClick ->
-                loadMusic(filterText = state.value.searchText)
+            is MusicListPageIntent.Intent.SearchClick -> loadMusic(filterText = state.value.searchText)
 
             is MusicListPageIntent.Intent.OnPlay -> {
                 val queue = intent.musics.ifEmpty {
@@ -89,27 +87,23 @@ class MusicViewModel(
                 player?.play(intent.music)
             }
 
-            is MusicListPageIntent.Intent.OnPause        -> player?.pause()
-            is MusicListPageIntent.Intent.OnResume       -> player?.resume()
-            is MusicListPageIntent.Intent.OnPlayNext     -> player?.next()
+            is MusicListPageIntent.Intent.OnPause -> player?.pause()
+            is MusicListPageIntent.Intent.OnResume -> player?.resume()
+            is MusicListPageIntent.Intent.OnPlayNext -> player?.next()
             is MusicListPageIntent.Intent.OnPlayPrevious -> player?.previous()
-            is MusicListPageIntent.Intent.OnSeekTo       -> player?.seekTo(intent.position)
-            is MusicListPageIntent.Intent.OnRepeatOne    -> player?.setRepeatOne()
-            is MusicListPageIntent.Intent.OnRepeatAll    -> player?.setRepeatAll()
+            is MusicListPageIntent.Intent.OnSeekTo -> player?.seekTo(intent.position)
+            is MusicListPageIntent.Intent.OnRepeatOne -> player?.setRepeatOne()
+            is MusicListPageIntent.Intent.OnRepeatAll -> player?.setRepeatAll()
 
-            is MusicListPageIntent.Intent.ShuffleMode ->
-                player?.setShuffle(intent.isShuffle)
+            is MusicListPageIntent.Intent.ShuffleMode -> player?.setShuffle(intent.isShuffle)
 
             is MusicListPageIntent.Intent.AddToPlayNext -> {
                 if (intent.musics.isNotEmpty()) player?.setPlaylist(intent.musics)
                 player?.addToPlayNext(intent.music)
             }
 
-            is MusicListPageIntent.Intent.AddToPlayLast ->
-                player?.playLast(intent.music)
-
-            is MusicListPageIntent.Intent.DeleteMusic ->
-                deleteMusic(intent.music)
+            is MusicListPageIntent.Intent.AddToPlayLast -> player?.playLast(intent.music)
+            is MusicListPageIntent.Intent.DeleteMusic -> deleteMusic(intent.music)
 
             is MusicListPageIntent.Intent.OnDeletePermissionGranted -> {
                 val pending = state.value.pendingDeleteMusic ?: return
@@ -134,6 +128,10 @@ class MusicViewModel(
                 } else {
                     resource
                 }
+                when(result){
+                    is Resources.Success -> Logger.d { "loadMusic: ${result.data}" }
+                    else -> Unit
+                }
                 setState { copy(music = result) }
             }
         }
@@ -147,11 +145,13 @@ class MusicViewModel(
                     is Resources.Success -> when (val result = resource.data) {
                         is DeleteResult.NeedPermission ->
                             setState { copy(pendingDeleteMusic = music, deleteResult = result) }
+
                         is DeleteResult.Success -> {
                             setState { copy(pendingDeleteMusic = null, deleteResult = result) }
                             loadMusic()
                         }
                     }
+
                     is Resources.Error ->
                         setState { copy(pendingDeleteMusic = null) }
                 }
@@ -167,8 +167,10 @@ class MusicViewModel(
                         setState { copy(pendingDeleteMusic = null, deleteResult = resource.data) }
                         loadMusic()
                     }
+
                     is Resources.Error ->
                         setState { copy(pendingDeleteMusic = null) }
+
                     else -> Unit
                 }
             }

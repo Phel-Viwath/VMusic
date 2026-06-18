@@ -21,8 +21,15 @@ actual fun platformModule(): Module = module{
         AndroidMediaManager(androidContext())
     }
 
-    single { AndroidMusicPlayer(androidContext()) }
-    single<MusicPlayer> { get<AndroidMusicPlayer>() }
+    single {
+        AndroidMusicPlayer(androidContext())
+    }
 
-    single { MusicServiceConnection(androidContext()) }
+    single<MusicPlayer> {
+        get<AndroidMusicPlayer>()
+    }
+
+    single {
+        MusicServiceConnection(androidContext())
+    }
 }

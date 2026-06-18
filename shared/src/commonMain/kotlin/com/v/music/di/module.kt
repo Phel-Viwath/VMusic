@@ -16,10 +16,17 @@ import com.v.music.domain.use_case.favorite_use_case.RemoveFavorUseCase
 import com.v.music.domain.use_case.music_use_case.DeleteMusicsUseCase
 import com.v.music.domain.use_case.music_use_case.GetMusicsUseCase
 import com.v.music.domain.use_case.music_use_case.MusicUseCase
+import com.v.music.presentation.bottom_sheet_menu.BottomSheetMenuViewModel
+import com.v.music.presentation.music_list_page.MusicViewModel
+import com.v.music.presentation.permission.PermissionsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.koin.plugin.module.dsl.viewModel
+import kotlin.coroutines.EmptyCoroutineContext.get
 
 expect fun platformModule() : Module
 
@@ -53,5 +60,11 @@ val sharedModule = module {
             getFavorsUseCase = get(),
             removeFavorUseCase = get()
         )
+    }
+
+    viewModelOf(::MusicViewModel)
+    viewModelOf(::BottomSheetMenuViewModel)
+    viewModel { param ->
+        PermissionsViewModel(param.get())
     }
 }
