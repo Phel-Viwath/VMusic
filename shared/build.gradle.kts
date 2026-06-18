@@ -45,6 +45,8 @@ kotlin {
     sourceSets {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.activity.ktx)
 
             implementation(libs.androidx.media3.exoplayer)
             implementation(libs.androidx.media3.exoplayer.dash)
@@ -63,20 +65,11 @@ kotlin {
             implementation(libs.lifecycle.runtime.compose)
             implementation(libs.lifecycle.viewmodel.navigation3)
 
-            implementation(libs.compose.runtime)
-            implementation(libs.compose.foundation)
-            implementation(libs.compose.material3)
-            implementation(libs.compose.ui)
-            implementation(libs.compose.components.resources)
-            implementation(libs.compose.uiToolingPreview)
-
-            implementation(libs.compose.material3)
             implementation(libs.compose.material3.adaptive)
             implementation(libs.compose.material3.adaptive.layout)
             implementation(libs.compose.material3.adaptive.navigation)
             implementation(libs.compose.navigation3.ui)
             implementation(libs.compose.material3.adaptive.nav3)
-
 
             implementation(libs.compose.material3.icon.extend)
 
@@ -98,6 +91,15 @@ kotlin {
 
             implementation(libs.kotlinx.datetime)
 
+            api(libs.moko.permissions)
+            api(libs.moko.permissions.compose)
+            implementation(libs.moko.storage)
+            implementation(libs.moko.notification)
+            implementation(libs.moko.microphone)
+            implementation(libs.moko.gellary)
+
+            // log
+            implementation(libs.kermit)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

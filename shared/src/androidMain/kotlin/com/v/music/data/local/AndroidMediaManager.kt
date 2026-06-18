@@ -3,14 +3,17 @@ package com.v.music.data.local
 import android.content.ContentUris
 import android.content.Context
 import android.database.Cursor
+import android.media.MediaMetadataRetriever
 import android.os.Build
 import android.provider.MediaStore
 import androidx.core.net.toUri
+import co.touchlab.kermit.Logger
 import com.v.music.domain.model.Album
 import com.v.music.domain.model.Music
 import com.v.music.utils.MusicDeletionResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 
 class AndroidMediaManager(
     private val context: Context
@@ -82,38 +85,46 @@ class AndroidMediaManager(
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
         val sortOrder = "${MediaStore.Audio.Media.TITLE} ASC"
 
-        context.contentResolver.query(
-            collection,
-            musicProjection,
-            selection,
-            null,
-            sortOrder
-        )?.use { cursor ->
-            while (cursor.moveToNext()) {
-                val id = cursor.getLong(cursor.idCol())
-                val albumId = cursor.getLong(cursor.albumIdCol())
-                val data = cursor.getString(cursor.dataCol())
-                val albumArtUri = ContentUris.withAppendedId(
-                    "content://media/external/audio/albumart".toUri(),
-                    albumId
-                ).toString()
+        try {
+            context.contentResolver.query(
+                collection,
+                musicProjection,
+                selection,
+                null,
+                sortOrder
+            )?.use { cursor ->
+                while (cursor.moveToNext()) {
 
-                musicList.add(
-                    Music(
-                        id = id,
-                        title = cursor.getString(cursor.titleCol()) ?: "Unknown",
-                        artist = cursor.getString(cursor.artistCol()) ?: "Unknown",
-                        album = cursor.getString(cursor.albumCol()) ?: "Unknown",
-                        albumId = albumId,
-                        duration = cursor.getLong(cursor.durationCol()),
-                        imagePath = albumArtUri,
-                        uri = data,
-                        addDate = cursor.getLong(cursor.dateCol())
+                    val id = cursor.getLong(cursor.idCol())
+                    val title = cursor.getString(cursor.titleCol())
+                    val artist = cursor.getString(cursor.artistCol())
+                    val album = cursor.getString(cursor.albumCol())
+                    val albumId = cursor.getLong(cursor.albumIdCol())
+                    val data = cursor.getString(cursor.dataCol())
+                    val duration = cursor.getLong(cursor.durationCol())
+                    val dateCol = cursor.getLong(cursor.dateCol())
+                    val albumArtUri = data.getImagePath(context)
+
+                    musicList.add(
+                        Music(
+                            id = id,
+                            title =title,
+                            artist = artist,
+                            album = album,
+                            albumId = albumId,
+                            duration = duration,
+                            imagePath = albumArtUri,
+                            uri = data,
+                            addDate = dateCol
+                        )
                     )
-                )
+                }
             }
+            return@withContext musicList
+        }catch (e: Exception){
+            Logger.e { "queryMediaStore: ${e.message}" }
+            return@withContext emptyList()
         }
-        return@withContext musicList
     }
 
     private suspend fun getAlbumsList(): List<Album> = withContext(Dispatchers.IO) {
@@ -176,16 +187,16 @@ class AndroidMediaManager(
     }
 
     // Cursor extension functions
-    private fun Cursor.idCol() = getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
-    private fun Cursor.titleCol() = getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
-    private fun Cursor.artistCol() = getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
-    private fun Cursor.albumCol() = getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
-    private fun Cursor.albumIdCol() = getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
-    private fun Cursor.dataCol() = getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
-    private fun Cursor.durationCol() = getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
-    private fun Cursor.dateCol() = getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+    private fun Cursor.idCol(): Int = this.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+    private fun Cursor.titleCol(): Int = this.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+    private fun Cursor.artistCol(): Int = this.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+    private fun Cursor.albumCol(): Int = this.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
+    private fun Cursor.albumIdCol(): Int = this.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+    private fun Cursor.dataCol(): Int = this.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
+    private fun Cursor.durationCol(): Int = this.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+    private fun Cursor.dateCol(): Int = this.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
 
-    companion object {
+    companion object{
         private val musicProjection = arrayOf(
             MediaStore.Audio.Media._ID,
             MediaStore.Audio.Media.TITLE,
@@ -194,7 +205,24 @@ class AndroidMediaManager(
             MediaStore.Audio.Media.ALBUM_ID,
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.DATA,
+            MediaStore.Audio.Media.TRACK,
             MediaStore.Audio.Media.DATE_ADDED
         )
+    }
+
+    fun String.getImagePath(context: Context): String?{
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(this)
+            retriever.embeddedPicture?.let {
+                val file = File(context.cacheDir, "image_${hashCode()}.jpg")
+                file.writeBytes(it)
+                file.absolutePath
+            }
+        }catch (_: Exception){
+            null
+        }finally {
+            retriever.release()
+        }
     }
 }
