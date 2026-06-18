@@ -35,6 +35,7 @@ import dev.icerock.moko.permissions.compose.rememberPermissionsControllerFactory
 import dev.icerock.moko.permissions.gallery.GALLERY
 import dev.icerock.moko.permissions.microphone.RECORD_AUDIO
 import dev.icerock.moko.permissions.notifications.REMOTE_NOTIFICATION
+import dev.icerock.moko.permissions.storage.STORAGE
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.koin.compose.viewmodel.koinViewModel
@@ -57,6 +58,7 @@ fun MusicListPage(
 
     val requiredPermissions = remember {
         listOf(
+            Permission.STORAGE,
             Permission.GALLERY,
             Permission.RECORD_AUDIO,
             Permission.REMOTE_NOTIFICATION
