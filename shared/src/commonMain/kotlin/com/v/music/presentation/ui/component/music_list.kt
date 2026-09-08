@@ -106,7 +106,9 @@ fun MusicListItem(
     isPlaying: Boolean = false,
     isPaused: Boolean = false
 ){
-    val textColor = if (isPlaying) Color.Green else Color.White
+    val textColor = if (isPlaying) Color.Green else MaterialTheme.colorScheme.onBackground
+    val iconTint = if (isPlaying) Color.Green else MaterialTheme.colorScheme.onBackground
+
     Box(modifier = Modifier.background(Color.Transparent)){
         Row(
             modifier = Modifier
@@ -185,7 +187,7 @@ fun MusicListItem(
                 Icon(
                     imageVector = Icons.Default.MoreVert,
                     contentDescription = "More",
-                    tint = Color.White
+                    tint = iconTint
                 )
             }
         }
