@@ -8,7 +8,7 @@ plugins {
 
     alias(libs.plugins.devtools.ksp)
     alias(libs.plugins.androidx.room3)
-
+    alias(libs.plugins.serialization)
 }
 
 kotlin {
@@ -60,6 +60,7 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.uiToolingPreview)
+
             implementation(libs.lifecycle.viewmodel)
             implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.lifecycle.runtime.compose)
@@ -98,8 +99,11 @@ kotlin {
             implementation(libs.moko.microphone)
             implementation(libs.moko.gellary)
 
-            // log
+            // logger
             implementation(libs.kermit)
+
+            //serialization
+            implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

@@ -25,8 +25,6 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
-import org.koin.plugin.module.dsl.viewModel
-import kotlin.coroutines.EmptyCoroutineContext.get
 
 expect fun platformModule() : Module
 
